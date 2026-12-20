@@ -192,27 +192,44 @@
                 </div>
               </div>
 
-              <!-- 3. ملاحظة + لصق صورة Ctrl+V -->
+              <!-- 3. ملاحظة + لصق أو رفع صورة -->
               <div>
-                <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
                   <label class="text-[11px] text-slate-400">
-                    ملاحظة + صورة * <span class="text-slate-500">(لصق Ctrl+V)</span>
+                    ملاحظة + صورة * <span class="text-slate-500">(لصق Ctrl+V أو رفع ملف)</span>
                   </label>
-                  @if (draft.imagePreview) {
-                    <button
-                      type="button"
-                      (click)="clearCompletionImage(log)"
-                      class="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer">
-                      إزالة الصورة
-                    </button>
-                  }
+
+                  <div class="flex items-center gap-2">
+                    <label
+                      [for]="'completion-img-' + cardKey"
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] font-semibold cursor-pointer transition">
+                      <span>📷</span>
+                      <span>رفع صورة</span>
+                    </label>
+                    <input
+                      [id]="'completion-img-' + cardKey"
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      (change)="onImageFileChange(log, $event)"
+                    />
+
+                    @if (draft.imagePreview) {
+                      <button
+                        type="button"
+                        (click)="clearCompletionImage(log)"
+                        class="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer">
+                        إزالة الصورة
+                      </button>
+                    }
+                  </div>
                 </div>
 
                 <textarea
                   rows="2"
                   [(ngModel)]="draft.note"
                   (paste)="onPasteCompletionImage(log, $event)"
-                  placeholder="اكتب ملاحظة هنا... والصق الصورة بـ Ctrl+V"
+                  placeholder="اكتب ملاحظة هنا... والصق الصورة بـ Ctrl+V أو ارفعها بالزر"
                   class="w-full bg-[#131c2e] border border-dashed border-slate-700 focus:border-cyan-400 rounded-lg px-3 py-2 text-xs text-white placeholder:text-slate-400/80 outline-none resize-none transition"
                 ></textarea>
 
@@ -231,7 +248,7 @@
               <div class="flex items-center justify-between gap-2">
                 @if (!hasAllThree) {
                   <span class="text-[11px] text-amber-400">
-                    يجب ملء الاسم والوقت ولصق الصورة أولاً
+                    يجب ملء الاسم والوقت وإضافة الصورة (لصق أو رفع) أولاً
                   </span>
                 } @else {
                   <span class="text-[11px] text-emerald-400">
