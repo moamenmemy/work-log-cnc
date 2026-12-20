@@ -13,24 +13,24 @@
   </div>
 
   <form (ngSubmit)="submitForm()" class="space-y-5">
-
     <div>
-    <div class="flex items-center justify-between mb-1.5">
-      <label for="engineerName" class="text-xs font-semibold text-slate-200">
-        اسم المهندس
-      </label>
-      <span class="text-[11px] font-medium text-amber-400">مكتب البرمجة CNC</span>
+      <div class="flex items-center justify-between mb-1.5">
+        <label for="engineerName" class="text-xs font-semibold text-slate-200">
+          اسم المهندس
+        </label>
+        <span class="text-[11px] font-medium text-amber-400">مكتب البرمجة CNC</span>
+      </div>
+      <input
+        id="engineerName"
+        type="text"
+        name="engineerName"
+        [ngModel]="engineerName()"
+        (ngModelChange)="engineerName.set($event)"
+        placeholder="مثال: م. أحمد حسن"
+        class="w-full bg-[#090d16] border border-slate-800 focus:border-orange-500 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none transition"
+      />
     </div>
-    <input
-      id="engineerName"
-      type="text"
-      name="engineerName"
-      [ngModel]="engineerName()"
-      (ngModelChange)="engineerName.set($event)"
-      placeholder="مثال: م. أحمد حسن"
-      class="w-full bg-[#090d16] border border-slate-800 focus:border-orange-500 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none transition"
-    />
-  </div>
+
     <!-- اسم المشروع / كود أمر الشغل -->
     <div>
       <div class="flex items-center justify-between mb-1.5">
@@ -46,7 +46,7 @@
           type="text"
           name="title"
           [ngModel]="title()"
-          (ngModelChange)="title.set($event)"
+          (ngModelChange)="title.set($event); submitError.set(null)"
           placeholder="مثال: بوابات فيلا مودرن - كود DXF-8820"
           class="w-full bg-[#090d16] border border-slate-800 focus:border-orange-500 rounded-lg pr-8 pl-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none transition"
           required
@@ -65,8 +65,8 @@
             type="button"
             (click)="selectedMaterial.set(mat)"
             [class]="selectedMaterial() === mat
-              ? 'flex flex-col items-center justify-center gap-1 px-2.5 py-3 rounded-lg bg-orange-500 text-white font-semibold text-xs border border-orange-400 shadow-md shadow-orange-500/20 transition cursor-pointer'
-              : 'flex flex-col items-center justify-center gap-1 px-2.5 py-3 rounded-lg bg-[#090d16] text-slate-300 hover:bg-slate-800/80 hover:border-slate-700 text-xs border border-slate-800 transition cursor-pointer'">
+              ? 'flex flex-col items-center justify-center gap-1 px-2.5 py-3 rounded-lg bg-orange-500 text-white font-semibold text-xs border border-orange-400 shadow-md shadow-orange-500/20 transition cursor-pointer touch-manipulation'
+              : 'flex flex-col items-center justify-center gap-1 px-2.5 py-3 rounded-lg bg-[#090d16] text-slate-300 hover:bg-slate-800/80 hover:border-slate-700 text-xs border border-slate-800 transition cursor-pointer touch-manipulation'">
             <span class="leading-tight text-center">{{ mat }}</span>
           </button>
         }
@@ -83,7 +83,7 @@
           <button
             type="button"
             (click)="stepThickness(-0.5)"
-            class="px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-white transition font-bold cursor-pointer">
+            class="px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-white transition font-bold cursor-pointer touch-manipulation">
             -
           </button>
           <span class="px-3.5 py-2 text-sm font-bold text-orange-400 min-w-[62px] text-center">
@@ -92,7 +92,7 @@
           <button
             type="button"
             (click)="stepThickness(0.5)"
-            class="px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-white transition font-bold cursor-pointer">
+            class="px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-white transition font-bold cursor-pointer touch-manipulation">
             +
           </button>
         </div>
@@ -104,8 +104,8 @@
             type="button"
             (click)="selectThickness(t)"
             [class]="thicknessMm() === t
-              ? 'px-2.5 py-1.5 rounded-md bg-orange-500 text-white font-semibold text-xs border border-orange-400 transition cursor-pointer'
-              : 'px-2.5 py-1.5 rounded-md bg-[#090d16] text-slate-300 hover:bg-slate-800 border border-slate-800 text-xs transition cursor-pointer'">
+              ? 'px-2.5 py-1.5 rounded-md bg-orange-500 text-white font-semibold text-xs border border-orange-400 transition cursor-pointer touch-manipulation'
+              : 'px-2.5 py-1.5 rounded-md bg-[#090d16] text-slate-300 hover:bg-slate-800 border border-slate-800 text-xs transition cursor-pointer touch-manipulation'">
             {{ t === 15 ? '15+ مم' : t + ' مم' }}
           </button>
         }
@@ -123,16 +123,16 @@
             type="button"
             (click)="setOperationMode('flat')"
             [class]="operationType() === 'flat'
-              ? 'px-3 py-1 rounded-md bg-orange-500 text-white font-semibold transition cursor-pointer'
-              : 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer'">
+              ? 'px-3 py-1 rounded-md bg-orange-500 text-white font-semibold transition cursor-pointer touch-manipulation'
+              : 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer touch-manipulation'">
             لوح صاج مسطح
           </button>
           <button
             type="button"
             (click)="setOperationMode('rotary')"
             [class]="operationType() === 'rotary'
-              ? 'px-3 py-1 rounded-md bg-orange-500 text-white font-semibold transition cursor-pointer'
-              : 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer'">
+              ? 'px-3 py-1 rounded-md bg-orange-500 text-white font-semibold transition cursor-pointer touch-manipulation'
+              : 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer touch-manipulation'">
             مواسير وعلب روتري
           </button>
         </div>
@@ -144,8 +144,8 @@
             type="button"
             (click)="selectedDimension.set(dim.label)"
             [class]="selectedDimension() === dim.label
-              ? 'p-2.5 rounded-lg bg-slate-800/90 border border-cyan-400/60 text-center transition cursor-pointer'
-              : 'p-2.5 rounded-lg bg-[#090d16] border border-slate-800 hover:border-slate-700 text-center transition cursor-pointer'">
+              ? 'p-2.5 rounded-lg bg-slate-800/90 border border-cyan-400/60 text-center transition cursor-pointer touch-manipulation'
+              : 'p-2.5 rounded-lg bg-[#090d16] border border-slate-800 hover:border-slate-700 text-center transition cursor-pointer touch-manipulation'">
             <div class="text-xs font-bold text-cyan-300">{{ dim.label }}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">{{ dim.sub }}</div>
           </button>
@@ -155,8 +155,8 @@
           type="button"
           (click)="selectedDimension.set('custom')"
           [class]="selectedDimension() === 'custom'
-            ? 'p-2.5 rounded-lg bg-slate-800/90 border border-cyan-400/60 text-center transition cursor-pointer'
-            : 'p-2.5 rounded-lg bg-[#090d16] border border-slate-800 hover:border-slate-700 text-center transition cursor-pointer'">
+            ? 'p-2.5 rounded-lg bg-slate-800/90 border border-cyan-400/60 text-center transition cursor-pointer touch-manipulation'
+            : 'p-2.5 rounded-lg bg-[#090d16] border border-slate-800 hover:border-slate-700 text-center transition cursor-pointer touch-manipulation'">
           <div class="text-xs font-bold text-white">مقاس مخصص</div>
           <div class="text-[11px] text-slate-400 mt-0.5">تحديد حر بالأبعاد</div>
         </button>
@@ -176,32 +176,32 @@
 
     <!-- غاز القص المقترح -->
     <div>
-  <label class="block text-xs font-semibold text-slate-200 mb-2">
-    غاز القص المقترح (Cutting Assist Gas)
-  </label>
+      <label class="block text-xs font-semibold text-slate-200 mb-2">
+        غاز القص المقترح (Cutting Assist Gas)
+      </label>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-    <button
-      type="button"
-      (click)="selectGas('O2')"
-      class="px-4 py-2.5 rounded-lg text-xs font-bold border transition cursor-pointer"
-      [class]="assistGas() === 'O2'
-        ? 'bg-teal-950/80 text-teal-300 border-teal-500/60'
-        : 'bg-[#090d16] text-slate-300 border-slate-800 hover:border-slate-700'">
-      أكسجين O2 
-    </button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          (click)="selectGas('O2')"
+          class="px-4 py-2.5 rounded-lg text-xs font-bold border transition cursor-pointer touch-manipulation"
+          [class]="assistGas() === 'O2'
+            ? 'bg-teal-950/80 text-teal-300 border-teal-500/60'
+            : 'bg-[#090d16] text-slate-300 border-slate-800 hover:border-slate-700'">
+          أكسجين O2
+        </button>
 
-    <button
-      type="button"
-      (click)="selectGas('Air')"
-      class="px-4 py-2.5 rounded-lg text-xs font-bold border transition cursor-pointer"
-      [class]="assistGas() === 'Air'
-        ? 'bg-teal-950/80 text-teal-300 border-teal-500/60'
-        : 'bg-[#090d16] text-slate-300 border-slate-800 hover:border-slate-700'">
-      هواء مضغوط Air Cut
-    </button>
-  </div>
-</div>
+        <button
+          type="button"
+          (click)="selectGas('Air')"
+          class="px-4 py-2.5 rounded-lg text-xs font-bold border transition cursor-pointer touch-manipulation"
+          [class]="assistGas() === 'Air'
+            ? 'bg-teal-950/80 text-teal-300 border-teal-500/60'
+            : 'bg-[#090d16] text-slate-300 border-slate-800 hover:border-slate-700'">
+          هواء مضغوط Air Cut
+        </button>
+      </div>
+    </div>
 
     <!-- ملف الكاد ومخطط القص -->
     <div>
@@ -213,7 +213,7 @@
       </div>
 
       <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-[#090d16] border border-slate-800 rounded-xl p-3">
-        <label class="px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 cursor-pointer shrink-0 transition">
+        <label class="px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 cursor-pointer shrink-0 transition touch-manipulation">
           تغيير الملف
           <input type="file" accept=".dxf,.nc,.gcode" class="hidden" (change)="onFileSelected($event)" />
         </label>
@@ -229,40 +229,41 @@
         </div>
       </div>
     </div>
+
     <!-- صورة القطعة أو لقطة الشاشة -->
-<div>
-  <div class="flex items-center justify-between mb-1.5">
-    <label class="text-xs font-semibold text-slate-200">
-      صورة القطعة / المخطط (رفع أو لصق Ctrl + V)
-    </label>
-    @if (imageDataUrl()) {
-      <button
-        type="button"
-        (click)="clearImage()"
-        class="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer">
-        إزالة الصورة
-      </button>
-    }
-  </div>
-
-  <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2.5">
-    <div class="flex items-center justify-between gap-2">
-      <span class="text-[11px] text-slate-400">
-        يمكنك الضغط على <strong class="text-slate-200">Ctrl + V</strong> للصق صورة مباشرة أو اختيار ملف صورة
-      </span>
-      <label class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 cursor-pointer shrink-0 transition">
-        اختيار صورة
-        <input type="file" accept="image/*" class="hidden" (change)="onImageSelected($event)" />
-      </label>
-    </div>
-
-    @if (imageDataUrl(); as imgSrc) {
-      <div class="rounded-lg overflow-hidden border border-slate-800 bg-slate-950 max-h-48 flex items-center justify-center">
-        <img [src]="imgSrc" alt="معاينة الصورة المرفقة" class="max-h-48 object-contain" />
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <label class="text-xs font-semibold text-slate-200">
+          صورة القطعة / المخطط (رفع أو لصق Ctrl + V)
+        </label>
+        @if (imageDataUrl()) {
+          <button
+            type="button"
+            (click)="clearImage()"
+            class="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer touch-manipulation">
+            إزالة الصورة
+          </button>
+        }
       </div>
-    }
-  </div>
-</div>
+
+      <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400">
+            يمكنك الضغط على <strong class="text-slate-200">Ctrl + V</strong> للصق صورة مباشرة أو اختيار ملف صورة
+          </span>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 cursor-pointer shrink-0 transition touch-manipulation">
+            اختيار صورة
+            <input type="file" accept="image/*" class="hidden" (change)="onImageSelected($event)" />
+          </label>
+        </div>
+
+        @if (imageDataUrl(); as imgSrc) {
+          <div class="rounded-lg overflow-hidden border border-slate-800 bg-slate-950 max-h-48 flex items-center justify-center">
+            <img [src]="imgSrc" alt="معاينة الصورة المرفقة" class="max-h-48 object-contain" />
+          </div>
+        }
+      </div>
+    </div>
 
     <!-- ملاحظات المهندس -->
     <div>
@@ -280,11 +281,18 @@
       </textarea>
     </div>
 
+    @if (submitError(); as errMsg) {
+      <p class="text-xs text-rose-400 bg-rose-950/40 border border-rose-800/50 rounded-lg px-3 py-2">
+        {{ errMsg }}
+      </p>
+    }
+
     <!-- زر الإرسال -->
     <button
       type="submit"
-      class="w-full py-3 px-4 rounded-lg bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-orange-500/20 transition cursor-pointer">
-      إرسال للورشة (إضافة للشغل الجاري)
+      [disabled]="isSubmitting()"
+      class="w-full py-3 px-4 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:bg-slate-800 disabled:text-slate-500 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-orange-500/20 transition cursor-pointer touch-manipulation">
+      {{ isSubmitting() ? 'جاري الإرسال...' : 'إرسال للورشة (إضافة للشغل الجاري)' }}
     </button>
   </form>
 </div>
