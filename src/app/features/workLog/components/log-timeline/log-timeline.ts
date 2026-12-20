@@ -1,4 +1,4 @@
-import { Component, Input, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, inject, signal } from '@angular/core';
 import { WorkLog } from '../../../../core/interface/work-log';
 import { SupabaseService } from '../../../../core/services/supbase';
 import { LogCardDraft } from '../../../../core/interface/log-timeline';
@@ -24,9 +24,11 @@ interface WorkLogWithExtras extends WorkLog {
 export class LogTimeline {
   @Input({ required: true }) logs: WorkLog[] = [];
   private supabaseService = inject(SupabaseService);
+  private cdr = inject(ChangeDetectorRef);
 
   completedByInput: { [key: string]: boolean } = {};
   completionDrafts: { [key: string]: LogCardDraft } = {};
+  isSubmittingCompletion: { [key: string]: boolean } = {};
 
   // تكبير الصورة عند الضغط عليها
   zoomedImageUrl = signal<string | null>(null);
@@ -84,14 +86,16 @@ export class LogTimeline {
     const key = this.getLogKey(log);
     this.getDraft(log);
     this.completedByInput[key] = true;
+    this.cdr.markForCheck();
   }
 
   onImageFileChange(log: WorkLog, event: Event): void {
     const inputEl = event.target as HTMLInputElement;
     const file = inputEl.files?.[0];
-    if (file) {
-      this.applyImageFile(log, file);
-    }
+    if (!file) return;
+
+    this.applyImageFile(log, file);
+    inputEl.value = '';
   }
 
   onPasteCompletionImage(log: WorkLog, event: ClipboardEvent): void {
@@ -114,9 +118,17 @@ export class LogTimeline {
     const draft = this.getDraft(log);
     draft.imageFile = file;
 
+    if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      draft.imagePreview = URL.createObjectURL(file);
+    }
+    this.cdr.markForCheck();
+
     const reader = new FileReader();
     reader.onload = () => {
-      draft.imagePreview = typeof reader.result === 'string' ? reader.result : null;
+      if (typeof reader.result === 'string') {
+        draft.imagePreview = reader.result;
+        this.cdr.markForCheck();
+      }
     };
     reader.readAsDataURL(file);
   }
@@ -125,6 +137,7 @@ export class LogTimeline {
     const draft = this.getDraft(log);
     draft.imageFile = null;
     draft.imagePreview = null;
+    this.cdr.markForCheck();
   }
 
   private async dataUrlToFile(dataUrl: string, fileName: string): Promise<File> {
@@ -135,6 +148,8 @@ export class LogTimeline {
 
   async confirmCompletion(log: WorkLog): Promise<void> {
     const key = this.getLogKey(log);
+    if (this.isSubmittingCompletion[key]) return;
+
     const draft = this.getDraft(log);
     const techName = draft.technicianName.trim();
     const duration = draft.duration.trim();
@@ -152,11 +167,16 @@ export class LogTimeline {
     }
 
     if (!hasImage) {
-      alert('من فضلك الصق صورة بـ Ctrl+V قبل التأكيد!');
+      alert('من فضلك ارفع أو الصق صورة قبل التأكيد!');
       return;
     }
 
-    if (log.id) {
+    if (!log.id) return;
+
+    this.isSubmittingCompletion[key] = true;
+    this.cdr.markForCheck();
+
+    try {
       const extraLog = log as WorkLogWithExtras;
       const engineerImageUrl = extraLog.engineer_image_url ?? log.image_url ?? null;
 
@@ -169,7 +189,7 @@ export class LogTimeline {
           `tech_${Date.now()}.png`
         );
         technicianImageUrl = await this.supabaseService.uploadImage(file);
-      } else if (draft.imagePreview) {
+      } else if (draft.imagePreview && !draft.imagePreview.startsWith('blob:')) {
         technicianImageUrl = draft.imagePreview;
       }
 
@@ -218,6 +238,12 @@ export class LogTimeline {
 
       delete this.completionDrafts[key];
       this.completedByInput[key] = false;
+    } catch (error) {
+      console.error('Error confirming completion:', error);
+      alert('تعذر حفظ إتمام التشغيلة. تأكد من الاتصال وحجم/نوع الصورة.');
+    } finally {
+      this.isSubmittingCompletion[key] = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -232,6 +258,7 @@ export class LogTimeline {
 
       log.status = 'Completed';
       log.progress = 100;
+      this.cdr.markForCheck();
     }
   }
 
@@ -243,6 +270,7 @@ export class LogTimeline {
     if (!error) {
       extraLog.is_paid = true;
       extraLog.paid_at = new Date().toISOString();
+      this.cdr.markForCheck();
     }
   }
 }

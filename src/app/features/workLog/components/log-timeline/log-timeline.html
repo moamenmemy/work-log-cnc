@@ -27,7 +27,7 @@
               <button
                 type="button"
                 (click)="markAsPaid(log)"
-                class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+                class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer touch-manipulation">
                 تم الدفع
               </button>
             }
@@ -160,7 +160,7 @@
             <button
               type="button"
               (click)="openCompleteInput(log)"
-              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
+              class="w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer touch-manipulation">
               تم الانتهاء وتسجيل الوقت
             </button>
           } @else {
@@ -202,7 +202,7 @@
                   <div class="flex items-center gap-2">
                     <label
                       [for]="'completion-img-' + cardKey"
-                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] font-semibold cursor-pointer transition">
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] font-semibold cursor-pointer transition touch-manipulation">
                       <span>📷</span>
                       <span>رفع صورة</span>
                     </label>
@@ -218,7 +218,7 @@
                       <button
                         type="button"
                         (click)="clearCompletionImage(log)"
-                        class="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer">
+                        class="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer touch-manipulation">
                         إزالة الصورة
                       </button>
                     }
@@ -245,7 +245,7 @@
                 }
               </div>
 
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
                 @if (!hasAllThree) {
                   <span class="text-[11px] text-amber-400">
                     يجب ملء الاسم والوقت وإضافة الصورة (لصق أو رفع) أولاً
@@ -258,10 +258,10 @@
 
                 <button
                   type="button"
-                  [disabled]="!hasAllThree"
+                  [disabled]="!hasAllThree || isSubmittingCompletion[cardKey]"
                   (click)="confirmCompletion(log)"
-                  class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-bold transition cursor-pointer">
-                  تأكيد
+                  class="w-full sm:w-auto px-4 py-2 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-bold transition cursor-pointer touch-manipulation">
+                  {{ isSubmittingCompletion[cardKey] ? 'جاري الحفظ...' : 'تأكيد' }}
                 </button>
               </div>
             </div>
@@ -285,7 +285,7 @@
         <button
           type="button"
           (click)="closeImageZoom()"
-          class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-white text-xs font-semibold transition cursor-pointer">
+          class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-white text-xs font-semibold transition cursor-pointer touch-manipulation">
           إغلاق ✕
         </button>
       </div>
