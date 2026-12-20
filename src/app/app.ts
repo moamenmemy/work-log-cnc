@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { WorkLogDashbord } from './features/workLog/components/pages/work-log-dashbord/work-log-dashbord';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  standalone: true,
+  imports: [WorkLogDashbord],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

@@ -1,0 +1,290 @@
+<div class="space-y-5 text-right" dir="rtl">
+  <!-- العنوان العلوي للفورم -->
+  <div class="space-y-1.5 border-b border-slate-800/80 pb-3.5">
+    <div class="flex items-center gap-2">
+      <span class="w-1 h-5 rounded-full bg-orange-500 inline-block"></span>
+      <h2 class="text-base font-bold text-white">إضافة تشغيلة / خامة جديدة للماكينة</h2>
+    </div>
+    <div>
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-md bg-amber-950/60 text-amber-300 border border-amber-700/40">
+        مكتب البرمجة CNC
+      </span>
+    </div>
+  </div>
+
+  <form (ngSubmit)="submitForm()" class="space-y-5">
+
+    <div>
+    <div class="flex items-center justify-between mb-1.5">
+      <label for="engineerName" class="text-xs font-semibold text-slate-200">
+        اسم المهندس
+      </label>
+      <span class="text-[11px] font-medium text-amber-400">مكتب البرمجة CNC</span>
+    </div>
+    <input
+      id="engineerName"
+      type="text"
+      name="engineerName"
+      [ngModel]="engineerName()"
+      (ngModelChange)="engineerName.set($event)"
+      placeholder="مثال: م. أحمد حسن"
+      class="w-full bg-[#090d16] border border-slate-800 focus:border-orange-500 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none transition"
+    />
+  </div>
+    <!-- اسم المشروع / كود أمر الشغل -->
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <label for="jobTitle" class="text-xs font-semibold text-slate-200">
+          اسم المشروع / كود أمر الشغل (Job Code)
+        </label>
+        <span class="text-[11px] font-medium text-orange-400">* إجباري للتوثيق</span>
+      </div>
+      <div class="relative flex items-center">
+        <span class="absolute right-3.5 text-slate-500 font-bold text-sm pointer-events-none">#</span>
+        <input
+          id="jobTitle"
+          type="text"
+          name="title"
+          [ngModel]="title()"
+          (ngModelChange)="title.set($event)"
+          placeholder="مثال: بوابات فيلا مودرن - كود DXF-8820"
+          class="w-full bg-[#090d16] border border-slate-800 focus:border-orange-500 rounded-lg pr-8 pl-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none transition"
+          required
+        />
+      </div>
+    </div>
+
+    <!-- نوع المعدن والخامة -->
+    <div>
+      <label class="block text-xs font-semibold text-slate-200 mb-2">
+        نوع المعدن والخامة (Material Alloy)
+      </label>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+        @for (mat of materials; track mat) {
+          <button
+            type="button"
+            (click)="selectedMaterial.set(mat)"
+            [class]="selectedMaterial() === mat
+              ? 'flex flex-col items-center justify-center gap-1 px-2.5 py-3 rounded-lg bg-orange-500 text-white font-semibold text-xs border border-orange-400 shadow-md shadow-orange-500/20 transition cursor-pointer'
+              : 'flex flex-col items-center justify-center gap-1 px-2.5 py-3 rounded-lg bg-[#090d16] text-slate-300 hover:bg-slate-800/80 hover:border-slate-700 text-xs border border-slate-800 transition cursor-pointer'">
+            <span class="leading-tight text-center">{{ mat }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- السمك بالملم -->
+    <div>
+      <label class="block text-xs font-semibold text-slate-200 mb-2">
+        السمك بالملم (Thickness in mm)
+      </label>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center bg-[#090d16] border border-slate-800 rounded-lg overflow-hidden">
+          <button
+            type="button"
+            (click)="stepThickness(-0.5)"
+            class="px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-white transition font-bold cursor-pointer">
+            -
+          </button>
+          <span class="px-3.5 py-2 text-sm font-bold text-orange-400 min-w-[62px] text-center">
+            {{ thicknessMm() | number:'1.1-1' }}
+          </span>
+          <button
+            type="button"
+            (click)="stepThickness(0.5)"
+            class="px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-white transition font-bold cursor-pointer">
+            +
+          </button>
+        </div>
+
+        <span class="text-xs text-slate-400 mx-0.5">مم</span>
+
+        @for (t of thicknesses; track t) {
+          <button
+            type="button"
+            (click)="selectThickness(t)"
+            [class]="thicknessMm() === t
+              ? 'px-2.5 py-1.5 rounded-md bg-orange-500 text-white font-semibold text-xs border border-orange-400 transition cursor-pointer'
+              : 'px-2.5 py-1.5 rounded-md bg-[#090d16] text-slate-300 hover:bg-slate-800 border border-slate-800 text-xs transition cursor-pointer'">
+            {{ t === 15 ? '15+ مم' : t + ' مم' }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- نوع التشغيل والمقاسات -->
+    <div class="bg-[#090d16]/70 border border-slate-800/90 rounded-xl p-3.5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-slate-200">
+          نوع التشغيل والمقاسات (Dimensions)
+        </label>
+        <div class="inline-flex rounded-lg bg-[#090d16] p-1 border border-slate-800 text-xs">
+          <button
+            type="button"
+            (click)="setOperationMode('flat')"
+            [class]="operationType() === 'flat'
+              ? 'px-3 py-1 rounded-md bg-orange-500 text-white font-semibold transition cursor-pointer'
+              : 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer'">
+            لوح صاج مسطح
+          </button>
+          <button
+            type="button"
+            (click)="setOperationMode('rotary')"
+            [class]="operationType() === 'rotary'
+              ? 'px-3 py-1 rounded-md bg-orange-500 text-white font-semibold transition cursor-pointer'
+              : 'px-3 py-1 rounded-md text-slate-400 hover:text-white transition cursor-pointer'">
+            مواسير وعلب روتري
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        @for (dim of (operationType() === 'flat' ? flatDimensions : rotaryDimensions); track dim.label) {
+          <button
+            type="button"
+            (click)="selectedDimension.set(dim.label)"
+            [class]="selectedDimension() === dim.label
+              ? 'p-2.5 rounded-lg bg-slate-800/90 border border-cyan-400/60 text-center transition cursor-pointer'
+              : 'p-2.5 rounded-lg bg-[#090d16] border border-slate-800 hover:border-slate-700 text-center transition cursor-pointer'">
+            <div class="text-xs font-bold text-cyan-300">{{ dim.label }}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">{{ dim.sub }}</div>
+          </button>
+        }
+
+        <button
+          type="button"
+          (click)="selectedDimension.set('custom')"
+          [class]="selectedDimension() === 'custom'
+            ? 'p-2.5 rounded-lg bg-slate-800/90 border border-cyan-400/60 text-center transition cursor-pointer'
+            : 'p-2.5 rounded-lg bg-[#090d16] border border-slate-800 hover:border-slate-700 text-center transition cursor-pointer'">
+          <div class="text-xs font-bold text-white">مقاس مخصص</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">تحديد حر بالأبعاد</div>
+        </button>
+      </div>
+
+      @if (selectedDimension() === 'custom') {
+        <input
+          type="text"
+          name="customDimension"
+          [ngModel]="customDimension()"
+          (ngModelChange)="customDimension.set($event)"
+          placeholder="اكتب الأبعاد بالملم (مثال: 1000 × 2000 مم)"
+          class="w-full bg-[#090d16] border border-slate-800 focus:border-cyan-400 rounded-lg px-3 py-2 text-xs text-white outline-none"
+        />
+      }
+    </div>
+
+    <!-- غاز القص المقترح -->
+    <div>
+  <label class="block text-xs font-semibold text-slate-200 mb-2">
+    غاز القص المقترح (Cutting Assist Gas)
+  </label>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <button
+      type="button"
+      (click)="selectGas('O2')"
+      class="px-4 py-2.5 rounded-lg text-xs font-bold border transition cursor-pointer"
+      [class]="assistGas() === 'O2'
+        ? 'bg-teal-950/80 text-teal-300 border-teal-500/60'
+        : 'bg-[#090d16] text-slate-300 border-slate-800 hover:border-slate-700'">
+      أكسجين O2 
+    </button>
+
+    <button
+      type="button"
+      (click)="selectGas('Air')"
+      class="px-4 py-2.5 rounded-lg text-xs font-bold border transition cursor-pointer"
+      [class]="assistGas() === 'Air'
+        ? 'bg-teal-950/80 text-teal-300 border-teal-500/60'
+        : 'bg-[#090d16] text-slate-300 border-slate-800 hover:border-slate-700'">
+      هواء مضغوط Air Cut
+    </button>
+  </div>
+</div>
+
+    <!-- ملف الكاد ومخطط القص -->
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <label class="text-xs font-semibold text-slate-200">
+          ملف الكاد ومخطط القص (DXF / NC Code)
+        </label>
+        <span class="text-[11px] font-medium text-cyan-400">جاهز للمعاينة</span>
+      </div>
+
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-[#090d16] border border-slate-800 rounded-xl p-3">
+        <label class="px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 cursor-pointer shrink-0 transition">
+          تغيير الملف
+          <input type="file" accept=".dxf,.nc,.gcode" class="hidden" (change)="onFileSelected($event)" />
+        </label>
+
+        <div class="flex-1 min-w-0 text-right">
+          <div class="text-xs font-bold text-white truncate">{{ dxfFileName() }}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">{{ dxfMeta() }}</div>
+        </div>
+
+        <div class="w-14 h-12 rounded-lg bg-slate-900 border border-cyan-500/30 flex flex-col items-center justify-center shrink-0">
+          <span class="text-[10px] font-bold text-cyan-400">DXF</span>
+          <span class="text-[9px] text-slate-400">CAD</span>
+        </div>
+      </div>
+    </div>
+    <!-- صورة القطعة أو لقطة الشاشة -->
+<div>
+  <div class="flex items-center justify-between mb-1.5">
+    <label class="text-xs font-semibold text-slate-200">
+      صورة القطعة / المخطط (رفع أو لصق Ctrl + V)
+    </label>
+    @if (imageDataUrl()) {
+      <button
+        type="button"
+        (click)="clearImage()"
+        class="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer">
+        إزالة الصورة
+      </button>
+    }
+  </div>
+
+  <div class="bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-[11px] text-slate-400">
+        يمكنك الضغط على <strong class="text-slate-200">Ctrl + V</strong> للصق صورة مباشرة أو اختيار ملف صورة
+      </span>
+      <label class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 cursor-pointer shrink-0 transition">
+        اختيار صورة
+        <input type="file" accept="image/*" class="hidden" (change)="onImageSelected($event)" />
+      </label>
+    </div>
+
+    @if (imageDataUrl(); as imgSrc) {
+      <div class="rounded-lg overflow-hidden border border-slate-800 bg-slate-950 max-h-48 flex items-center justify-center">
+        <img [src]="imgSrc" alt="معاينة الصورة المرفقة" class="max-h-48 object-contain" />
+      </div>
+    }
+  </div>
+</div>
+
+    <!-- ملاحظات المهندس -->
+    <div>
+      <label for="engineerNotes" class="block text-xs font-semibold text-slate-200 mb-1.5">
+        ملاحظات المهندس وتعليمات الجودة للمشغل
+      </label>
+      <textarea
+        id="engineerNotes"
+        rows="3"
+        name="notes"
+        [ngModel]="notes()"
+        (ngModelChange)="notes.set($event)"
+        placeholder="مثال: برجاء مراعاة اتجاه الألياف، ضبط ضغط النيتروجين على 18 بار لمنع الرايش، معاينة أول قطعة بعد التثقيب."
+        class="w-full bg-[#090d16] border border-slate-800 focus:border-orange-500 rounded-lg p-3 text-xs text-white placeholder:text-slate-500 outline-none resize-none transition">
+      </textarea>
+    </div>
+
+    <!-- زر الإرسال -->
+    <button
+      type="submit"
+      class="w-full py-3 px-4 rounded-lg bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-orange-500/20 transition cursor-pointer">
+      إرسال للورشة (إضافة للشغل الجاري)
+    </button>
+  </form>
+</div>

@@ -1,0 +1,133 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <h2 class="text-sm font-bold text-gray-800 flex items-center gap-2">
+      <span>📁</span> أرشيف المهام المكتملة (History / Store)
+    </h2>
+    <span class="bg-gray-100 text-gray-700 text-xs px-2.5 py-1 rounded-full font-bold">
+      إجمالي المخلص: {{ logs.length }}
+    </span>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    @for (log of logs; track log.id) {
+      @let extraLog = $any(log);
+      @let engineerImg = extraLog.engineer_image_url || log.image_url;
+      @let techImg = extraLog.technician_image_url;
+
+      <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-2.5 relative overflow-hidden flex flex-col justify-between">
+        <div class="absolute top-0 right-0 w-1 h-full bg-green-500"></div>
+
+        <div class="space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] bg-green-100 text-green-800 px-2 py-0.5 rounded font-bold">مكتمل</span>
+              @if (extraLog.is_paid) {
+                <span class="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">✓ تم الدفع</span>
+              } @else {
+                <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">غير مدفوع</span>
+              }
+            </div>
+            <span class="text-[11px] text-gray-400">{{ extraLog.date || (log.created_at | date:'yyyy-MM-dd') }}</span>
+          </div>
+
+          <h3 class="font-bold text-gray-800 text-xs">{{ log.title }}</h3>
+          <p class="text-[11px] text-gray-600"><strong>الفني المسؤول:</strong> {{ log.engineer_name || 'غير محدد' }}</p>
+          <p class="text-[11px] text-indigo-600 font-medium">الوقت المستغرق: {{ log.duration || '-' }}</p>
+
+          @if (extraLog.technician_note) {
+            <p class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 leading-relaxed">
+              <strong>ملاحظة الفني:</strong> {{ extraLog.technician_note }}
+            </p>
+          }
+
+          <!-- صور المهندس والفني مع التكبير -->
+          @if (engineerImg || techImg) {
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              @if (engineerImg) {
+                <div
+                  (click)="openImageZoom(engineerImg, 'صورة المهندس')"
+                  title="اضغط لتكبير صورة المهندس"
+                  class="group relative rounded-lg overflow-hidden border border-gray-200 bg-gray-50 cursor-zoom-in">
+                  <img
+                    [src]="engineerImg"
+                    [alt]="log.title + ' - صورة المهندس'"
+                    class="w-full h-24 object-cover transition group-hover:scale-105"
+                  />
+                  <span class="absolute bottom-1 right-1 text-[9px] bg-sky-900/85 text-white px-1.5 py-0.5 rounded">
+                    المهندس
+                  </span>
+                </div>
+              }
+
+              @if (techImg) {
+                <div
+                  (click)="openImageZoom(techImg, 'صورة الفني')"
+                  title="اضغط لتكبير صورة الفني"
+                  class="group relative rounded-lg overflow-hidden border border-gray-200 bg-gray-50 cursor-zoom-in">
+                  <img
+                    [src]="techImg"
+                    [alt]="log.title + ' - صورة الفني'"
+                    class="w-full h-24 object-cover transition group-hover:scale-105"
+                  />
+                  <span class="absolute bottom-1 right-1 text-[9px] bg-emerald-900/85 text-white px-1.5 py-0.5 rounded">
+                    الفني
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- زر تم الدفع -->
+        <div class="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+          @if (extraLog.is_paid) {
+            <span class="text-[11px] text-blue-700 font-semibold">
+              ✓ مدفوع
+              @if (extraLog.paid_at) {
+                <span class="text-gray-400 font-normal">({{ extraLog.paid_at | date:'yyyy-MM-dd' }})</span>
+              }
+            </span>
+          } @else {
+            <button
+              type="button"
+              (click)="markAsPaid(log)"
+              class="w-full py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition cursor-pointer">
+              تم الدفع
+            </button>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="text-gray-400 text-xs col-span-full text-center py-6 bg-white rounded-xl border border-dashed border-gray-200">
+        لا توجد مهام مكتملة في الأرشيف حتى الآن.
+      </p>
+    }
+  </div>
+</div>
+
+<!-- Lightbox لتكبير الصورة -->
+@if (zoomedImageUrl(); as bigImg) {
+  <div
+    (click)="closeImageZoom()"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 cursor-zoom-out">
+    <div
+      (click)="$event.stopPropagation()"
+      class="relative max-w-4xl w-full max-h-[90vh] bg-[#0f1623] border border-slate-700 rounded-2xl p-3 shadow-2xl flex flex-col items-center justify-center">
+      <div class="w-full flex items-center justify-between mb-2 px-1">
+        <span class="text-xs font-semibold text-slate-200">{{ zoomedImageLabel() }}</span>
+        <button
+          type="button"
+          (click)="closeImageZoom()"
+          class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-white text-xs font-semibold transition cursor-pointer">
+          إغلاق ✕
+        </button>
+      </div>
+
+      <img
+        [src]="bigImg"
+        [alt]="zoomedImageLabel()"
+        class="max-h-[78vh] w-auto object-contain rounded-lg"
+      />
+    </div>
+  </div>
+}

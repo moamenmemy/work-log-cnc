@@ -1,0 +1,67 @@
+<div dir="rtl" class="min-h-screen bg-[#090d16] text-slate-100 flex flex-col">
+  <!-- شريط الحالة العلوي -->
+  <app-nav-bar
+    [inProgressCount]="inProgressLogs.length"
+    [completedCount]="completedLogs.length">
+  </app-nav-bar>
+
+  <!-- جسم الصفحة: قائمة جانبية يمين + محتوى رئيسي (فورم + طابور) -->
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 lg:p-5 max-w-[1600px] w-full mx-auto items-start">
+
+    <div class="lg:col-span-2">
+      <app-workshop-sidebar
+        [activeSection]="activeSection"
+        [inProgressCount]="inProgressLogs.length"
+        [completedCount]="completedLogs.length"
+        [paidCount]="paidLogs.length"
+        (sectionChange)="activeSection = $event">
+      </app-workshop-sidebar>
+    </div>
+
+    <!-- منطقة العمل: فورم الإضافة في المنتصف + طابور الشغل الجاري على اليسار -->
+    <main class="lg:col-span-10 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      @if (activeSection === 'history') {
+        <div class="xl:col-span-12 bg-[#0f1623] border border-slate-800/90 rounded-xl p-4">
+          <app-log-history
+            [logs]="completedLogs"
+            (paid)="onJobPaid($event)">
+          </app-log-history>
+        </div>
+      } @else if (activeSection === 'paid') {
+        <div class="xl:col-span-12 bg-[#0f1623] border border-slate-800/90 rounded-xl p-4 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+            <h2 class="text-base font-bold text-white">الذي تم دفع</h2>
+            <span class="text-xs text-emerald-400 font-semibold">{{ paidLogs.length }} تشغيلة مدفوعة</span>
+          </div>
+
+          <app-log-history
+            [logs]="paidLogs"
+            (paid)="onJobPaid($event)">
+          </app-log-history>
+        </div>
+      } @else {
+        <!-- نموذج إضافة تشغيلة جديدة (المنتصف) -->
+        <section class="xl:col-span-7 bg-[#0f1623] border border-slate-800/90 rounded-xl p-5">
+          <app-log-form (saveLog)="onSaveLog($event)"></app-log-form>
+        </section>
+
+        <!-- طابور الشغل الجاري (اليسار) -->
+        <section class="xl:col-span-5 bg-[#0f1623] border border-slate-800/90 rounded-xl p-4 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold text-white">طابور الشغل الجاري</h2>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                مباشر من الورشة
+              </span>
+            </div>
+            <span class="text-xs text-slate-400">ماكينة الليزر #01</span>
+          </div>
+
+          <app-log-timeline [logs]="inProgressLogs"></app-log-timeline>
+        </section>
+      }
+
+    </main>
+  </div>
+</div>
