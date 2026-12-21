@@ -1,27 +1,31 @@
-<nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex justify-between h-16 items-center">
+<nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50" dir="rtl">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-0">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 min-h-16">
       
       <!-- الشعار وعنوان النظام -->
-      <div class="flex items-center space-x-3 space-x-reverse">
-        <div class="bg-indigo-600 text-white p-2 rounded-xl font-bold text-sm shadow">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="bg-indigo-600 text-white px-2.5 py-2 rounded-xl font-bold text-xs sm:text-sm shadow shrink-0 whitespace-nowrap">
           ⚙️ CNC
         </div>
-        <div>
-          <h1 class="text-base font-bold text-gray-800">نظام تتبع ورشة التشغيل</h1>
-          <p class="text-[11px] text-gray-400">إدارة ومتابعة المهام الهندسية والـ CNC</p>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-gray-800 leading-tight truncate">
+            نظام تتبع ورشة التشغيل
+          </h1>
+          <p class="text-[11px] text-gray-500 leading-snug truncate">
+            إدارة ومتابعة المهام الهندسية والـ CNC
+          </p>
         </div>
       </div>
 
       <!-- الإحصائيات السريعة -->
-      <div class="flex items-center space-x-4 space-x-reverse">
-        <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg flex items-center space-x-2 space-x-reverse">
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+      <div class="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0 shrink-0">
+        <div class="bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
           <span class="text-xs font-semibold text-amber-800">قيد التنفيذ: {{ inProgressCount }}</span>
         </div>
 
-        <div class="bg-green-50 border border-green-200 px-3 py-1.5 rounded-lg flex items-center space-x-2 space-x-reverse">
-          <span class="w-2 h-2 rounded-full bg-green-500"></span>
+        <div class="bg-green-50 border border-green-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span class="w-2 h-2 rounded-full bg-green-500 shrink-0"></span>
           <span class="text-xs font-semibold text-green-800">الأرشيف: {{ completedCount }}</span>
         </div>
       </div>
