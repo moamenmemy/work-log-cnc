@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, inject, signal } from '@angular/core';
 import { WorkLog } from '../../../../core/interface/work-log';
 import { SupabaseService } from '../../../../core/services/supbase';
 import { LogCardDraft } from '../../../../core/interface/log-timeline';
@@ -21,7 +21,7 @@ interface WorkLogWithExtras extends WorkLog {
   templateUrl: './log-timeline.html',
   styleUrl: './log-timeline.scss',
 })
-export class LogTimeline {
+export class LogTimeline implements OnDestroy {
   @Input({ required: true }) logs: WorkLog[] = [];
   private supabaseService = inject(SupabaseService);
   private cdr = inject(ChangeDetectorRef);
@@ -29,10 +29,18 @@ export class LogTimeline {
   completedByInput: { [key: string]: boolean } = {};
   completionDrafts: { [key: string]: LogCardDraft } = {};
   isSubmittingCompletion: { [key: string]: boolean } = {};
+  private objectUrls: Set<string> = new Set();
 
   // تكبير الصورة عند الضغط عليها
   zoomedImageUrl = signal<string | null>(null);
   zoomedImageLabel = signal<string>('معاينة الصورة');
+
+  ngOnDestroy(): void {
+    for (const url of this.objectUrls) {
+      URL.revokeObjectURL(url);
+    }
+    this.objectUrls.clear();
+  }
 
   private getLogKey(log: WorkLog): string {
     return String(log.id ?? log.title);
@@ -114,30 +122,74 @@ export class LogTimeline {
     }
   }
 
+  private revokeDraftPreview(draft: LogCardDraft): void {
+    if (draft.imagePreview && this.objectUrls.has(draft.imagePreview)) {
+      URL.revokeObjectURL(draft.imagePreview);
+      this.objectUrls.delete(draft.imagePreview);
+    }
+  }
+
   private applyImageFile(log: WorkLog, file: File): void {
     const draft = this.getDraft(log);
+    this.revokeDraftPreview(draft);
+
     draft.imageFile = file;
 
     if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-      draft.imagePreview = URL.createObjectURL(file);
+      const previewUrl = URL.createObjectURL(file);
+      this.objectUrls.add(previewUrl);
+      draft.imagePreview = previewUrl;
     }
-    this.cdr.markForCheck();
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        draft.imagePreview = reader.result;
-        this.cdr.markForCheck();
-      }
-    };
-    reader.readAsDataURL(file);
+    this.cdr.markForCheck();
   }
 
   clearCompletionImage(log: WorkLog): void {
     const draft = this.getDraft(log);
+    this.revokeDraftPreview(draft);
     draft.imageFile = null;
     draft.imagePreview = null;
     this.cdr.markForCheck();
+  }
+
+  private async compressImageForUpload(
+    file: File,
+    maxWidth = 1280,
+    quality = 0.75
+  ): Promise<File> {
+    if (!file.type.startsWith('image/') || file.size < 600 * 1024) {
+      return file;
+    }
+
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, maxWidth / bitmap.width);
+      const width = Math.max(1, Math.round(bitmap.width * scale));
+      const height = Math.max(1, Math.round(bitmap.height * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        bitmap.close();
+        return file;
+      }
+
+      ctx.drawImage(bitmap, 0, 0, width, height);
+      bitmap.close();
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', quality)
+      );
+
+      if (!blob) return file;
+      const baseName = file.name.replace(/\.[^.]+$/, '') || `tech_${Date.now()}`;
+      return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' });
+    } catch {
+      return file;
+    }
   }
 
   private async dataUrlToFile(dataUrl: string, fileName: string): Promise<File> {
@@ -182,13 +234,15 @@ export class LogTimeline {
 
       let technicianImageUrl: string | null = null;
       if (draft.imageFile) {
-        technicianImageUrl = await this.supabaseService.uploadImage(draft.imageFile);
+        const compressedFile = await this.compressImageForUpload(draft.imageFile);
+        technicianImageUrl = await this.supabaseService.uploadImage(compressedFile);
       } else if (draft.imagePreview && draft.imagePreview.startsWith('data:image/')) {
         const file = await this.dataUrlToFile(
           draft.imagePreview,
           `tech_${Date.now()}.png`
         );
-        technicianImageUrl = await this.supabaseService.uploadImage(file);
+        const compressedFile = await this.compressImageForUpload(file);
+        technicianImageUrl = await this.supabaseService.uploadImage(compressedFile);
       } else if (draft.imagePreview && !draft.imagePreview.startsWith('blob:')) {
         technicianImageUrl = draft.imagePreview;
       }
@@ -236,6 +290,7 @@ export class LogTimeline {
       extraLog.is_paid = false;
       extraLog.paid_at = null;
 
+      this.revokeDraftPreview(draft);
       delete this.completionDrafts[key];
       this.completedByInput[key] = false;
     } catch (error) {
